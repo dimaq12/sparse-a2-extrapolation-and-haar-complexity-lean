@@ -1,0 +1,523 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\hypersetup{pdftitle={On the dependence of cancellative sparse domination of Haar shifts on the complexity, with linear weighted bounds and quantitative extrapolation}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\leannote}[1]{\par\smallskip\noindent{\footnotesize\raggedright Lean: #1.\par}\smallskip}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\ave}[1]{\langle#1\rangle}
+\newcommand{\Sh}{\mathrm{Sh}}
+\newcommand{\per}{\mathsf{P}}
+
+\title[Cancellative sparse domination and the complexity of Haar shifts]{On the dependence of cancellative sparse domination of Haar shifts on the complexity, with linear weighted bounds and quantitative extrapolation}
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\subjclass[2020]{Primary 42B20; Secondary 42B25, 60G42, 68V20}
+\keywords{sparse domination, Haar shifts, complexity, percentiles, $A_2$ theorem, extrapolation, Lean~4}
+\date{December 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\begin{abstract}
+Conde Alonso, Lorist and Rey proved that the maximal truncations of a dyadic Haar shift of complexity $(t,s)$ are dominated pointwise by a sparse sum of percentiles of cancellative maximal functions, and asked whether the exponential dependence of the constant on $(t,s)$ can be improved. We study this question on finite $b$-adic trees ($b=2^d$ for dyadic cubes in $\R^d$). If the shift is normalised by its norm on $L^2$, we obtain a constant of order $b^{s/2}\sqrt{s+1}$, independent of $t$, and for $b=2$ we show that a constant at least $2^{s/2}/(s+2)$ is necessary, already on the tree of depth $s+1$. If the coefficients are normalised by $\sqrt{\abs S\abs T}/\abs R$, the constant improves to order $\sqrt{s+1}$, and the power $\sqrt s$ is necessary for fixed percentile and sparseness parameters. In both cases the percentile parameter is of order $b^{-t}$, which is necessary. In addition we give self-contained proofs of the non-cancellative domination with linear dependence on the complexity, of the linear $A_2$ bound for sparse operators with constant $4/\eta$, and of quantitative extrapolation from $p=2$, with the optimal power $\max\{1,1/(p-1)\}$. These three results are known. All numbered statements are verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection*{The question}
+Let $\cD$ be the dyadic cubes in $\R^d$ and let $\cD_k(R)$ be the cubes of the $k$-th generation inside $R$. A Haar shift of complexity $(t,s)$ is an operator
+\[
+\Sh f=\sum_{R\in\cD}\ \sum_{T\in\cD_t(R)}\ \sum_{S\in\cD_s(R)}\alpha^R_{TS}\,\ave{f,h_T}\,h_S .
+\]
+Such operators are the building blocks of the representation theorem of Hyt\"onen~\cite{Hy12}, and the dependence of estimates on the complexity is essential there. Conde-Alonso and Rey~\cite{CR16} obtained a pointwise domination of positive dyadic shifts by sparse operators which is linear in the complexity; a sparse form domination of Haar shifts with linear dependence is due to Culiuc, Di Plinio and Ou~\cite{CDO18}.
+
+Conde Alonso, Lorist and Rey~\cite{CLR26} proved a domination which keeps the cancellation of $f$. For a cube $Q$ let
+\[
+\cM_Qf(x)=\sup_{x\in R\subseteq Q}\abs{\ave{f}_R},\qquad
+\per^r_Q(g)=\inf\bigl\{\lambda:\ \abs{\{x\in Q: g(x)>\lambda\}}\le r\abs Q\bigr\},
+\]
+where $\ave f_R$ is the average and no modulus is taken inside. Their theorem for Haar shifts \cite[Theorem~2.7]{CLR26} states that for $f\in L^\infty(\R^d)$ there exist $r>0$ and a sparse family $\cS$ such that
+\begin{equation}\label{eq:CLR}
+\abs{\Sh^*f}\lesssim_{s,t}\sup_{Q\in\cD}\norm{\Sh^*_Q}_{L^2\to L^2}\sum_{Q\in\cS}\per^r_Q(\cM_Qf)\,\1_Q ,
+\end{equation}
+where $\Sh^*$ denotes the maximal truncations, $\Sh^*_Q$ their localisations to $Q$, and the coefficients $\alpha^R_{TS}$ are only assumed to be bounded; note that $\norm{\Sh}_{L^2\to L^2}\le\sup_{Q\in\cD}\norm{\Sh^*_Q}_{L^2\to L^2}$. In \cite[Remark~2.8]{CLR26} they note that the constant given by their proof is at least of order $2^{2d(s+t)}$, compare it with the linear dependence available without cancellation, and mention as an interesting open question whether the dependence on $(t,s)$ can be significantly improved.
+
+Sparse bounds by mean oscillations $\Omega(f;Q)=\ave{\abs{f-\ave f_Q}}_Q$ go back to Benea and Bernicot~\cite{BB18}. Lerner~\cite{Le26} proves a pointwise sparse bound with the coefficients $\Omega(f;Q)$ for Dini-continuous Calder\'on--Zygmund operators $T$ with $T(1)=0$. Di Plinio~\cite{DP26} combines the two ideas: the coefficients in \cite{DP26} are percentiles of localised smooth maximal functions of $f$ minus a local polynomial, yielding pointwise bounds for Calder\'on--Zygmund operators and their derivatives from a representation by smooth wavelet operators, in which no complexity parameter occurs. Li~\cite[Lemma~4.6]{Li26} considers a class of dyadic shifts which contains those of complexity $(k,k)$ with coefficients normalised as in \eqref{eq:normalised} below, and proves
+\[
+\abs{\ave{\Sh f,g}}\lesssim(k+1)\sum_{Q\in\cS}\abs Q\,\Omega(f;Q)\,\Omega(g;Q) ;
+\]
+from this and the representation theorem a sparse bound for Calder\'on--Zygmund operators is deduced in \cite{Li26}. So for mean oscillations a linear dependence on the complexity is available, and it is enough to sum the representation theorem; the constant in \eqref{eq:CLR} is too large for that \cite[Remark~2.8]{CLR26}. The bound of Li concerns the bilinear form and is not pointwise, and its coefficients are not comparable with those in \eqref{eq:CLR}: $\Omega(f;Q)$ vanishes if $f$ is constant on $Q$, and $\per^r_Q(\cM_Qf)$ vanishes if $f$ is supported in a cube $P\subseteq Q$ with $\abs P\le r\abs Q$ and has integral zero. The papers \cite{Le26,DP26,Li26} do not discuss how the constant and the parameter $r$ in \eqref{eq:CLR} depend on $(t,s)$, and we know of no paper that does.
+
+\subsection*{Results on Haar shifts}
+We work on the finite $b$-adic tree of depth $n$, with an arbitrary Haar system; the relation to $\R^d$ is discussed in Section~\ref{sec:remarks}. Precise definitions are given in Sections~\ref{sec:tree} and~\ref{sec:shifts}. We say that the shift is \emph{contractive} if $\norm{\Sh}_{L^2\to L^2}\le1$, and that it has \emph{normalised coefficients} if
+\begin{equation}\label{eq:normalised}
+\abs{\alpha^R_{TS}}\le\frac{\sqrt{\abs S\,\abs T}}{\abs R}.
+\end{equation}
+The condition \eqref{eq:normalised} implies contractivity and is satisfied by the shifts in the representation theorem.
+
+\begin{theorem}\label{thm:main}
+Let $\Sh$ be a Haar shift of complexity $(t,s)$ on a finite $b$-adic tree and put $r=\frac1{4b^{t+1}}$. For every $f$ there is a $\frac12$-sparse family $\cS$ such that every truncation $\Sh_{<m}f$, the sum over the cubes $R$ of generation less than $m$, satisfies
+\[
+\abs{\Sh_{<m}f}\le C\sum_{Q\in\cS}\per^{r}_Q(\cM_Qf)\,\1_Q ,
+\]
+where
+\begin{enumerate}[label=(\roman*)]
+\item $C=\sqrt8+\sqrt{8b^{s+1}(s+1)}$ if $\Sh$ is contractive;
+\item $C=\sqrt8+\sqrt{8b(s+1)}$ if $\Sh$ has normalised coefficients.
+\end{enumerate}
+\end{theorem}
+\leannote{\lean{contractive_domination}, \lean{cancellative_domination}}
+
+\begin{theorem}\label{thm:necessary}
+\begin{enumerate}[label=(\roman*)]
+\item For every $s\ge0$ there is a contractive shift of complexity $(0,s)$ on the binary tree of depth $s+1$ such that, if for some $0\le r<1$ and $C\ge0$ and all $f$ there is a family $\cS$ of cubes with $\abs{\Sh f}\le C\sum_{Q\in\cS}\per^r_Q(\cM_Qf)\1_Q$, then $C\ge 2^{s/2}/(s+2)$.
+\item For every $s\ge1$ there is a shift of complexity $(0,s)$ with normalised coefficients on the binary tree of depth $2s$ such that, if for some $0<r<1$, $\eta>0$ and $C\ge0$ and all $f$ there is an $\eta$-sparse family $\cS$ with the same property, then $C\ge\frac3{16}\,\eta\,\sqrt r\,\sqrt s$.
+\item For all $s,t\ge0$ and $b\ge2$ there are a shift of complexity $(t,s)$ with normalised coefficients on the $b$-adic tree of depth $\max\{s,t\}+1$ and a function $f$ such that, if $\abs{\Sh f}\le C\sum_{Q\in\cS}\per^r_Q(\cM_Qf)\1_Q$ for some family of cubes and some $C\ge0$, then $r<b^{-t}$.
+\end{enumerate}
+\end{theorem}
+\leannote{\lean{normalisation_necessary}, \lean{sqrt_necessary}, \lean{percentile_necessary}}
+
+Since a constant which does not depend on the depth has to serve these trees too, the lower bounds apply to all bounds which are uniform in $n$. In (i) the family $\cS$ is arbitrary; a version for $\eta$-sparse families on trees of any depth and on $\R^d$ is given in Remark~\ref{rem:deep}.
+
+Thus, with the normalisation of \eqref{eq:CLR}, a constant of order at least $2^{2d(s+t)}$ is replaced by one of order $2^{ds/2}\sqrt{s+1}$, up to a factor depending on $d$ (Remark~\ref{rem:Rd}). Some exponential growth in $s$ is unavoidable, already for $d=1$, as long as the sparseness is fixed and $\log(1/r)$ grows subexponentially in $s$ (Remark~\ref{rem:deep}); this covers the parameters of \cite{CLR26} and of Theorem~\ref{thm:main}. For normalised coefficients the growth is only $\sqrt{s+1}$. The parameter $t$ enters through $r$ alone, and by Theorem~\ref{thm:necessary}(iii) it must enter there exponentially. In the contractive case the upper and lower bounds differ by a factor of order $(s+1)^{3/2}$.
+
+The non-cancellative domination has the same proof with one additional step.
+
+\begin{theorem}\label{thm:linear}
+Let $\Sh$ be a Haar shift of complexity $(t,s)$ with normalised coefficients. For every $f$ there is a $\frac12$-sparse family $\cS$ such that all truncations satisfy
+\[
+\abs{\Sh_{<m}f}\le 8b\bigl(t+\sqrt8+\sqrt{8b(s+1)}\bigr)\sum_{Q\in\cS}\ave{\abs f}_Q\1_Q ,
+\]
+and in particular $\abs{\Sh f}\le48\,b^2(s+t+1)\,\cA_\cS f$, where $\cA_{\cS}f=\sum_{Q\in\cS}\ave{\abs f}_Q\1_Q$.
+\end{theorem}
+\leannote{\lean{size_domination}, \lean{linear_domination}}
+
+The linear dependence on the complexity is known, see \cite{CR16,CDO18}; the statement is included because it is used below and because its proof shows where $t$ and $s$ enter. For the weak type $(1,1)$ inequality it is known that only the parameter of the input side enters: the norm is at most a constant times $1+t$, independently of $s$; see \cite[Proposition~5.1]{Hy12} and \cite[Theorem~5.2]{HPTV14}. Theorem~\ref{thm:linear} has the same linear term $t$ and, in addition, the term $\sqrt{s+1}$. We do not know whether either term is necessary for the pointwise bound.
+
+\subsection*{Weighted estimates}
+For a weight $w$ let $[w]_{A_p}=\sup_Q\ave w_Q\ave{w^{-1/(p-1)}}_Q^{p-1}$, the supremum being taken over the cubes of the tree.
+
+\begin{theorem}\label{thm:weighted}
+Let $1<p<\infty$ and let $w$ be a weight on a finite $b$-adic tree.
+\begin{enumerate}[label=(\roman*)]
+\item If $\cS$ is $\eta$-sparse, then $\norm{\cA_\cS f}_{L^2(w)}\le\frac4\eta[w]_{A_2}\norm f_{L^2(w)}$.
+\item If $N\ge0$ and $F,G$ are functions with $\norm F_{L^2(v)}\le N[v]_{A_2}\norm G_{L^2(v)}$ for all weights $v$, then
+\[
+\norm F_{L^p(w)}\le N\,c_p\,[w]_{A_p}^{\max\{1,1/(p-1)\}}\norm G_{L^p(w)},
+\]
+with the constant $c_p$ given in \eqref{eq:cp}.
+\item Consequently $\norm{\cA_\cS f}_{L^p(w)}\le\frac4\eta c_p[w]_{A_p}^{\max\{1,1/(p-1)\}}\norm f_{L^p(w)}$, and for shifts with normalised coefficients
+\[
+\norm{\Sh f}_{L^p(w)}\le384\,b^2(s+t+1)\,c_p\,[w]_{A_p}^{\max\{1,1/(p-1)\}}\norm f_{L^p(w)} .
+\]
+\item The power is optimal for every $p$: if $\norm{\cA_\cS f}_{L^p(w)}\le C[w]_{A_p}^\gamma\norm f_{L^p(w)}$ holds on all finite binary trees, for all weights and all $\frac12$-sparse families, then $\gamma\ge\max\{1,1/(p-1)\}$.
+\end{enumerate}
+\end{theorem}
+\leannote{\lean{sparse_A2}, \lean{extrapolation}, \lean{sparse_Lp}, \lean{shift_A2}, \lean{shift_Lp}, \lean{exponent_optimal}}
+
+These results are not new. For the maximal operator the power $1/(p-1)$ is due to Buckley~\cite{Bu93}, and we use the proof of Lerner~\cite{Le08}. The extrapolation theorem originates with Rubio de Francia~\cite{RdF82}; its sharp quantitative form was found by Dragi\v cevi\'c, Grafakos, Pereyra and Petermichl~\cite{DGPP05}, and further proofs and refinements are in Duoandikoetxea~\cite{Du11} and in the book of Cruz-Uribe, Martell and P\'erez~\cite{CMP11}. The linear bound for sparse operators appears in Cruz-Uribe, Martell and P\'erez~\cite{CMP12}. The linear $A_2$ bound was proved by Petermichl~\cite{Pe07} for the Hilbert transform and by Hyt\"onen~\cite{Hy12} for all Calder\'on--Zygmund operators; Lerner~\cite{Le13} and Lacey~\cite{La17} gave proofs through sparse operators. For dyadic shifts, a bound on $L^2(w)$ linear in $[w]_{A_2}$ was first proved by Lacey, Petermichl and Reguera~\cite{LPR10} (exponential in the complexity), then with quadratic dependence on the complexity by Hyt\"onen, P\'erez, Treil and Volberg~\cite{HPTV14}, and linear in both by Treil~\cite{Tr11}. The constant $4/\eta$ in (i) is not optimal in general.
+
+\subsection*{Earlier formalisations}
+The collection \cite{FP} contains Lean proofs of related statements in $\R^d$ and on doubling metric measure spaces: the bound $\norm{\cA_\cS h}_{L^2(w)}\le 8M_s[w]_{A_2}\norm h_{L^2(w)}$ for sparse families in shifted dyadic grids, where $\abs Q\le M_s\abs{E_Q}$ (module \texttt{DyadicSparseA2}); the linear $A_2$ bound for operators with a standard kernel which are assumed to be of weak type $(1,1)$ (module \texttt{SparseDominationA2}); and extrapolation (modules \texttt{Extrapolation}, \texttt{RubioDeFrancia}). In our notation $M_s=1/\eta$, so Theorem~\ref{thm:weighted}(i) has the constant $4/\eta$ in place of $8/\eta$, on finite trees only. The weighted part of this paper is included to keep the proof of the bounds for shifts self-contained and the constants explicit. We did not find an earlier formalisation of the dependence of sparse domination of Haar shifts on the complexity.
+
+\subsection*{Scope and formalisation}
+Every numbered theorem, proposition and lemma of this paper has been checked in Lean~4 (version~4.36.0) with Mathlib~(v4.36.0), on finite trees; no statement is assumed without proof. The remarks, in particular the passage to $\R^d$ in Section~\ref{sec:remarks}, are not formalised. The code is available at \url{https://github.com/dimaq12/sparse-a2-extrapolation-and-haar-complexity-lean}; declaration names, all in the namespace \texttt{SparseA2Haar}, follow the statements.
+
+Gon\c calves and Lorist~\cite{GL26} prove a sharp weighted bound for Haar shifts with respect to balanced measures on $\R$, which need not be doubling, with weight characteristics $[w]_{A^N_p(\mu)}$ depending on the complexity $N$, a class introduced in \cite{CPW24}; they remark that the optimal dependence on $N$ remains open. Our results use the uniform measure on a homogeneous tree, for which such characteristics are not needed, and they do not answer that question. Mixed $A_p$--$A_\infty$ bounds are not considered here.
+
+\section{The finite tree}\label{sec:tree}
+
+Let $b,n$ be natural numbers and $X=\{0,\dots,b-1\}^n$. All functions and coefficients in this paper are real-valued. Only the case $b\ge2$ is of interest; for $b\le1$ the set $X$ has at most one point, and the statements in which $b$ is arbitrary hold trivially. For $0\le k\le n$ and $x\in X$ the cube of level $k$ containing $x$ is the set of all $y$ whose first $k$ letters agree with those of $x$. It has $b^{n-k}$ points; $\abs Q$ denotes the number of points of $Q$. Cubes of level $k$ form a partition, these partitions are nested, and two cubes are disjoint or nested. If $b=2^d$ this is the system of dyadic subcubes of a cube in $\R^d$, up to the generation $n$. For a weight, that is, a function $\sigma>0$ on $X$, we write $\ave f^\sigma_Q=\sum_Qf\sigma/\sum_Q\sigma$, and $\ave f_Q$ if $\sigma=1$.
+\leannote{\lean{Pt}, \lean{cyl}, \lean{mem_cyl}, \lean{self_mem_cyl}, \lean{mem_cyl_comm}, \lean{cyl_sub}, \lean{cyl_eq}, \lean{cyl_anti}, \lean{cyl_zero}, \lean{cyl_last}, \lean{card_cyl}, \lean{card_cyl_pos}, \lean{cubes}, \lean{allCubes}, \lean{mem_cubes}, \lean{cyl_mem_cubes}, \lean{mem_allCubes}, \lean{cyl_mem_allCubes}, \lean{cube_eq_of_mem}, \lean{wmean}, \lean{mean}}
+
+A function is called measurable at level $k$ if it is constant on the cubes of level $k$. We use freely the elementary properties of averages: linearity, monotonicity, the tower property, the inequality $\ave f_Q^2\le\ave{f^2}_Q$, and the identity $\sum_Qa\ave f_{Q_k(\cdot)}=\sum_Qaf$ if $a$ is measurable at level $k$ and the level of $Q$ is at most $k$, where $Q_k(x)$ is the cube of level $k$ containing $x$.
+\leannote{\lean{Loc}, \lean{Loc.mono}, \lean{mean_eq}, \lean{mean_mul_card}, \lean{mass_pos}, \lean{loc_wmean}, \lean{wmean_mono}, \lean{wmean_congr}, \lean{wmean_nonneg}, \lean{wmean_const_mul}, \lean{wmean_add}, \lean{wmean_sum}, \lean{wmean_const}, \lean{wmean_loc}, \lean{wmean_loc_mul}, \lean{wmean_last}, \lean{abs_wmean_le}, \lean{sum_loc_wmean}, \lean{sum_wmean}, \lean{wmean_wmean}, \lean{wmean_sq_le}, \lean{one_pos'}, \lean{sum_mean}, \lean{sum_loc_mean}, \lean{sum_cubes_sub}}
+
+\begin{lemma}\label{lem:weak}
+Let $F\ge0$ on a cube $Q$, let $c\ge0$, and let $E$ be the set of the points of $Q$ which lie in a cube $R\subseteq Q$ with $\ave F_R\ge c$. Then $c\abs E\le\sum_QF$. In particular, if $\sum_QF\le a\abs Q$ with $a\ge0$ and $K>0$, then the set where $\sup_{x\in R\subseteq Q}\ave F_R>Ka$ has at most $\abs Q/K$ points.
+\end{lemma}
+\leannote{\lean{weak_type}, \lean{weak_type_le}, \lean{weak_type_stop}}
+\begin{proof}
+The maximal cubes $R\subseteq Q$ with $\ave F_R\ge c$ are disjoint and cover $E$. For the second statement take $c=Ka$ if $a>0$; if $a=0$, then $F=0$ on $Q$.
+\end{proof}
+
+\begin{definition}
+A family $\cS$ of cubes is $\eta$-sparse ($0<\eta\le1$) if there are pairwise disjoint sets $E_Q\subseteq Q$, $Q\in\cS$, with $\abs{E_Q}\ge\eta\abs Q$. We put $\cA_\cS f=\sum_{Q\in\cS}\ave{\abs f}_Q\1_Q$.
+\end{definition}
+\leannote{\lean{Sparse}, \lean{sparseOp}}
+
+\begin{lemma}\label{lem:carleson}
+If $\cS$ is $\eta$-sparse, then $\eta\sum_{P\in\cS,\,P\subseteq Q}\abs P\le\abs Q$ for every $Q$.
+\end{lemma}
+\leannote{\lean{Sparse.carleson}}
+\begin{proof}
+The sum is at most $\sum\abs{E_P}$, and the sets $E_P\subseteq Q$ are disjoint.
+\end{proof}
+
+\begin{lemma}\label{lem:recursion}
+Let $a_0,a_1,\dots$ be functions on $X$, let $M\le n$, and let $\Lambda\ge0$ be a function on the cubes. Suppose that every cube $Q$, of level $q$ say, has a subset $\Omega$ with $\abs\Omega\le\frac12\abs Q$ such that
+\[
+\Bigl|\sum_{q\le k<m}a_k(x)\Bigr|\le\Lambda(Q)\qquad\text{whenever }x\in Q,\ q<m\le M,\ Q_{m-1}(x)\not\subseteq\Omega .
+\]
+Then for every cube $Q$ of level $q$ there is a $\frac12$-sparse family $\cS$ of subcubes of $Q$ with $\abs{\sum_{q\le k<m}a_k(x)}\le\sum_{P\in\cS}\Lambda(P)\1_P(x)$ for all $x\in Q$ and $q\le m\le M$.
+\end{lemma}
+\leannote{\lean{stopping_recursion}}
+\begin{proof}
+We use induction on $n-q$. Let $P_1,P_2,\dots$ be the maximal cubes contained in $\Omega$. They are proper subcubes of $Q$, cover $\Omega$, and by induction have families $\cS_i$. Put $\cS=\{Q\}\cup\bigcup_i\cS_i$. It is $\frac12$-sparse, with $E_Q=Q\setminus\Omega$. Let $x\in Q$ and $q<m\le M$. If $Q_{m-1}(x)\not\subseteq\Omega$, the term $\Lambda(Q)$ suffices. Otherwise $x$ lies in some $P_i$ of level $p$ with $q<p\le m-1$. By maximality $Q_{p-1}(x)\not\subseteq\Omega$, so that the sum over $q\le k<p$ is at most $\Lambda(Q)$, while the sum over $p\le k<m$ is controlled by $\cS_i$.
+\end{proof}
+
+\section{Maximal operators and sparse operators}
+
+For a weight $\sigma$ let $M_\sigma f(x)=\sup_{Q\ni x}\ave{\abs f}^\sigma_Q$ and $M=M_1$.
+\leannote{\lean{wnorm}, \lean{dmax}, \lean{apc}, \lean{le_apc}, \lean{apc_le}, \lean{one_le_apc}, \lean{le_dmax}, \lean{dmax_le}, \lean{le_dmax_of_mem}, \lean{abs_le_dmax}, \lean{dmax_nonneg}, \lean{mean_eq_mul_wmean}, \lean{mean_pos}}
+
+\begin{proposition}\label{prop:doob}
+For $1<p<\infty$ and every weight $\sigma$, $\norm{M_\sigma f}_{L^p(\sigma)}\le\frac p{p-1}\norm f_{L^p(\sigma)}$.
+\end{proposition}
+\leannote{\lean{dmax_Lp}; auxiliary statements \lean{rmax}, \lean{rmax_loc}, \lean{dmax_le_rmax}, \lean{holder_w}, \lean{absorb}}
+\begin{proof}
+This is Doob's inequality. Let $X_k(x)=\ave{\abs f}^\sigma_{Q_k(x)}$ and $S_k=\max_{j\le k}X_j$. We show by induction that
+\begin{equation}\label{eq:doob}
+\tfrac{p-1}p\sum_XS_k^p\sigma\le\sum_XS_k^{p-1}X_k\sigma .
+\end{equation}
+For $k=0$ this holds since $S_0=X_0$. For the step note that $\sum S_k^{p-1}X_{k+1}\sigma=\sum S_k^{p-1}X_k\sigma$, because $S_k$ is measurable at level $k$. It is therefore enough to verify
+\[
+\tfrac{p-1}p\bigl(S_{k+1}^p-S_k^p\bigr)\le\bigl(S_{k+1}^{p-1}-S_k^{p-1}\bigr)X_{k+1} .
+\]
+If $S_{k+1}=S_k$ both sides vanish. Otherwise $S_{k+1}=X_{k+1}$ and the claim is Young's inequality $S_k^{p-1}X_{k+1}\le\frac1pX_{k+1}^p+\frac{p-1}pS_k^p$. For $k=n$ we have $X_n=\abs f$ and $S_n=M_\sigma f$, and \eqref{eq:doob} together with H\"older's inequality gives the assertion.
+\end{proof}
+
+\begin{proposition}\label{prop:buckley}
+For $1<p<\infty$ and every weight $w$,
+\[
+\norm{Mf}_{L^p(w)}\le m_p[w]_{A_p}^{1/(p-1)}\norm f_{L^p(w)},\qquad m_p=p^{1/(p-1)}\frac p{p-1}.
+\]
+\end{proposition}
+\leannote{\lean{maxConst}, \lean{maxConst_pos}, \lean{dmax_weighted}, \lean{wnorm_dmax_le}}
+\begin{proof}
+We follow \cite{Le08}. Let $\sigma=w^{-1/(p-1)}$, $g=\abs f/\sigma$ and $H=(M_\sigma g)^{p-1}w^{-1}$. For every cube $Q$ we have $\ave{\abs f}_Q=\ave\sigma_Q\ave g^\sigma_Q$ and $(\ave g_Q^\sigma)^{p-1}\le\ave{(M_\sigma g)^{p-1}}_Q=\ave w_Q\ave H^w_Q$, hence
+\[
+\ave{\abs f}_Q^{p-1}\le\ave\sigma_Q^{p-1}\ave w_Q\ave H_Q^w\le[w]_{A_p}\ave H^w_Q .
+\]
+Thus $(Mf)^p\le[w]_{A_p}^{p'}(M_wH)^{p'}$ with $p'=p/(p-1)$. By Proposition~\ref{prop:doob} for $M_w$ on $L^{p'}(w)$, whose constant is $p$, and for $M_\sigma$ on $L^p(\sigma)$,
+\[
+\sum(Mf)^pw\le[w]_{A_p}^{p'}p^{p'}\sum H^{p'}w=[w]_{A_p}^{p'}p^{p'}\sum(M_\sigma g)^p\sigma\le[w]^{p'}_{A_p}p^{p'}\Bigl(\frac p{p-1}\Bigr)^p\sum\abs f^pw.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:weighted}(i)]
+Let $\sigma=w^{-1}$, $A=\cA_\cS f$, $g=\abs fw$, $U=M_\sigma g$ and $V=M_wA$. Then
+\[
+\sum_XA^2w=\sum_{Q\in\cS}\ave{\abs f}_Q\sum_QAw=\sum_{Q\in\cS}\ave\sigma_Q\ave w_Q\ave g_Q^\sigma\ave A_Q^w\abs Q\le\frac{[w]_{A_2}}\eta\sum_{Q\in\cS}\sum_{E_Q}UV\le\frac{[w]_{A_2}}\eta\sum_XUV .
+\]
+By the Cauchy--Schwarz inequality and Proposition~\ref{prop:doob} with $p=2$ the last sum is at most $\norm U_{L^2(\sigma)}\norm V_{L^2(w)}\le4\norm g_{L^2(\sigma)}\norm A_{L^2(w)}=4\norm f_{L^2(w)}\norm A_{L^2(w)}$.
+\end{proof}
+\leannote{\lean{sparseOp_nonneg}, \lean{sum_sparseOp_mul}}
+
+\section{Extrapolation}
+
+We write $u\in A_1(L)$ if $\ave u_Q\le Lu(x)$ for all cubes $Q$ and all $x\in Q$, that is, if $Mu\le Lu$ for $u\ge0$.
+\leannote{\lean{A1}, \lean{wnorm_nonneg}, \lean{wnorm_rpow}, \lean{wnorm_le_of}, \lean{wnorm_mono}, \lean{wnorm_const_mul}, \lean{wnorm_add_le}}
+
+\begin{lemma}\label{lem:rubio}
+Let $1<p<\infty$ and suppose that $\norm{Mf}_{L^p(w)}\le B\norm f_{L^p(w)}$ for all $f$, where $B>0$. For $h\ge0$ put $\cR h=\sum_{k\ge0}(2B)^{-k}M^kh$. Then $h\le\cR h$, $\norm{\cR h}_{L^p(w)}\le2\norm h_{L^p(w)}$ and $\cR h\in A_1(2B)$.
+\end{lemma}
+\leannote{\lean{maxIter}, \lean{rubio}, \lean{rubio_spec}}
+\begin{proof}
+The $k$-th term has norm at most $2^{-k}\norm h_{L^p(w)}$. This gives convergence and the norm bound, and $\ave{\cR h}_Q\le\sum_k(2B)^{-k}M^{k+1}h\le2B\cR h$ on $Q$.
+\end{proof}
+
+\begin{lemma}\label{lem:weights}
+Let $u>0$ belong to $A_1(L)$ and let $w$ be a weight.
+\begin{enumerate}[label=(\roman*)]
+\item If $1<p\le2$, then $[wu^{p-2}]_{A_2}\le L^{2-p}[w]_{A_p}$.
+\item If $p\ge2$ and $\theta=\frac{p-2}{p-1}$, then $[u^\theta w^{1-\theta}]_{A_2}\le L^\theta[w]_{A_p}^{1/(p-1)}$.
+\item With $p'=p/(p-1)$ one has $[w^{1-p'}]_{A_{p'}}\le[w]_{A_p}^{1/(p-1)}$ for $1<p<\infty$.
+\end{enumerate}
+\end{lemma}
+\leannote{\lean{mean_geom_le}, \lean{apc_two_le}, \lean{apc_mul_rpow}, \lean{apc_geom}, \lean{apc_dual}}
+\begin{proof}
+On $Q$ we have $u\ge\ave u_Q/L$. Let $\sigma=w^{-1/(p-1)}$. In (i) this gives $\ave{wu^{p-2}}_Q\le(\ave u_Q/L)^{p-2}\ave w_Q$, and H\"older's inequality gives $\ave{w^{-1}u^{2-p}}_Q=\ave{\sigma^{p-1}u^{2-p}}_Q\le\ave\sigma_Q^{p-1}\ave u_Q^{2-p}$. In (ii), where $1-\theta=\frac1{p-1}$, H\"older's inequality gives $\ave{u^\theta w^{1-\theta}}_Q\le\ave u_Q^\theta\ave w_Q^{1-\theta}$, and $\ave{u^{-\theta}\sigma}_Q\le(\ave u_Q/L)^{-\theta}\ave\sigma_Q$. Multiplication gives both claims. Part (iii) follows from the definition, since $w^{1-p'}=\sigma$ and $\sigma^{-1/(p'-1)}=w$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:weighted}(ii)]
+The constant is, with $m_p$ from Proposition~\ref{prop:buckley},
+\begin{equation}\label{eq:cp}
+c_p=\begin{cases}2^{1-p/2}(2m_p)^{2-p},&1<p\le2,\\[2pt]2^{\theta/2}(2m_{p'})^{\theta},\quad\theta=\frac{p-2}{p-1},&p>2.\end{cases}
+\end{equation}
+In particular $c_2=1$. Write $K=[w]_{A_p}$ and $g=\norm G_{L^p(w)}$.
+
+\emph{Case $p<2$.} If $G=0$, then $F=0$ by the hypothesis. Otherwise let $B=m_pK^{1/(p-1)}$ and $u=\cR\abs G$, which is positive because $u\in A_1(2B)$ and $u\ne0$. Put $W=wu^{p-2}$; by Lemma~\ref{lem:weights}, $[W]_{A_2}\le(2B)^{2-p}K$. As $\abs G\le u$ and $p<2$, $\norm G_{L^2(W)}^2\le\sum\abs G^pw=g^p$. H\"older's inequality with the exponents $2/p$ and $2/(2-p)$ gives
+\[
+\norm F_{L^p(w)}\le\norm F_{L^2(W)}\norm u_{L^p(w)}^{1-p/2}\le N(2B)^{2-p}K\,g^{p/2}(2g)^{1-p/2},
+\]
+and $K\cdot K^{(2-p)/(p-1)}=K^{1/(p-1)}$.
+
+\emph{Case $p>2$.} We may assume $F\ne0$. Let $\sigma=w^{1-p'}$. By Proposition~\ref{prop:buckley} for $p'$ and Lemma~\ref{lem:weights}(iii), $M$ is bounded on $L^{p'}(\sigma)$ with constant $B=m_{p'}K$, since $1/(p'-1)=p-1$. Let $H=\abs F^{p-1}w$ and $u=\cR H$ with respect to $L^{p'}(\sigma)$, so that $\norm u_{L^{p'}(\sigma)}^{p'}\le2^{p'}\norm H^{p'}_{L^{p'}(\sigma)}=2^{p'}Y$ with $Y=\sum\abs F^pw$. Put $W=u^\theta w^{1-\theta}$; then $[W]_{A_2}\le(2B)^\theta K^{1/(p-1)}$. As $H\le u$, we have $\abs F^pw=\abs F^2H^\theta w^{1-\theta}\le\abs F^2W$. H\"older's inequality with the exponents $p/2$ and $p/(p-2)$ gives
+\[
+\norm G_{L^2(W)}^2=\sum\abs G^2(u/w)^\theta w\le g^2\,\Bigl(\sum u^{p'}\sigma\Bigr)^{(p-2)/p}\le g^2\,2^\theta\,Y^{(p-2)/p} .
+\]
+Hence $Y\le N^2[W]_{A_2}^2\,2^\theta g^2Y^{1-2/p}$, that is, $Y^{1/p}\le N(2m_{p'}K)^\theta K^{1/(p-1)}2^{\theta/2}g$, and $\theta+\frac1{p-1}=1$.
+\end{proof}
+\leannote{\lean{extraConst}, \lean{extrapolation_low}, \lean{extrapolation_high}}
+
+\begin{proof}[Proof of Theorem \ref{thm:weighted}(iii)]
+The bound for sparse operators follows from (i) and (ii). For shifts use Theorem~\ref{thm:linear} with $\eta=\frac12$, so that $N=8\cdot48b^2(s+t+1)$.
+\end{proof}
+
+\section{Domination of Haar shifts}\label{sec:shifts}
+
+\begin{definition}
+A Haar system assigns to every cube $Q$ of level $k<n$ a function $h_Q$ supported on $Q$, constant on the cubes of level $k+1$, with $\sum_Qh_Q=0$ and $\sum_Qh_Q^2=1$. A Haar shift of complexity $(t,s)$ is given by two Haar systems $(u_Q)$, $(v_Q)$ and coefficients $\alpha^R_{TS}$:
+\[
+\Sh f=\sum_{k<n-\max\{s,t\}}\Sh_kf,\qquad \Sh_kf=\sum_{R}\ \sum_{T\subseteq R}\ \sum_{S\subseteq R}\alpha^R_{TS}\Bigl(\sum_Xfu_T\Bigr)v_S ,
+\]
+where $R$, $T$, $S$ run through the cubes of levels $k$, $k+t$, $k+s$, respectively.
+\end{definition}
+\leannote{\lean{HaarSystem}, \lean{ShiftData}, \lean{Shift}, \lean{ip}, \lean{sliceC}, \lean{slice}, \lean{scales}, \lean{shift}, \lean{lt_of_lt_scales}}
+
+For arbitrary numbers $c=(c_T)$ let $\Sh_kc$ be the same sum with $c_T$ in place of $\sum fu_T$, and let $\nu_j(c)$ be the function with the value $c_T/\sqrt{\abs T}$ on each cube $T$ of level $j$. The function $\Sh_kc$ is constant on cubes of level $k+s+1$ and has integral zero over every cube of level at most $k+s$.
+\leannote{\lean{outC}, \lean{sliceC_eq}, \lean{loc_outC}, \lean{loc_sliceC}, \lean{mean_sliceC}, \lean{nc}, \lean{loc_nc}, \lean{HaarSystem.abs_le}, \lean{sliceC_add}}
+
+\begin{lemma}\label{lem:tame}
+Consider the following two properties, for $k<n-\max\{s,t\}$, all $c$, all cubes $Q$ of level at most $k$ and all $x$:
+\begin{equation}\label{eq:tame}
+\sum_Q(\Sh_kc)^2\le\sum_Q\nu_{k+t}(c)^2,\qquad(\Sh_kc)(x)^2\le\kappa\,\ave{\nu_{k+t}(c)^2}_{Q_k(x)} .
+\end{equation}
+They hold with $\kappa=b$ if the coefficients are normalised, and with $\kappa=b^{s+1}$ if the shift is contractive. For normalised coefficients one has moreover $\abs{\Sh_kc(x)}\le\sqrt b\,\ave{\abs{\nu_{k+t}(c)}}_{Q_k(x)}$.
+\end{lemma}
+\leannote{\lean{Tame}, \lean{abs_outC_le}, \lean{abs_sliceC_le}, \lean{sum_sliceC_sq_le}, \lean{Shift.tame}, \lean{slice_contraction}, \lean{tame_of_contraction}}
+\begin{proof}
+Let $R=Q_k(x)$ and $S=Q_{k+s}(x)$. Then $\Sh_kc=o_Sv_S$ on $S$ with $o_S=\sum_{T\subseteq R}\alpha^R_{TS}c_T$, and $\abs{v_S}\le\sqrt{b/\abs S}$ because $v_S$ is constant on cubes with $\abs S/b$ points.
+
+For normalised coefficients, $\abs{o_S}\le\frac{\sqrt{\abs S}}{\abs R}\sum_T\sqrt{\abs T}\abs{c_T}=\sqrt{\abs S}\ave{\abs{\nu_{k+t}(c)}}_R$. This gives the last claim, the second inequality with $\kappa=b$ by the Cauchy--Schwarz inequality, and the first after summation over $S$, as $\sum_S(\Sh_kc)^2=o_S^2$.
+
+For a contractive shift, let $Q=R$ have level $k$, and apply $\Sh$ to $f=\sum_{T\subseteq R}c_Tu_T$, the sum over the cubes of level $k+t$. Since $\sum_Xfu_{T'}=0$ for the cubes $T'$ of all levels different from $k+t$, we have $\Sh f=\Sh_kc$ on $R$, and $\sum_R(\Sh_kc)^2\le\sum_Xf^2=\sum_{T\subseteq R}c_T^2=\sum_R\nu_{k+t}(c)^2$. The case of a larger cube $Q$ follows by summation. Finally $o_S^2=\sum_S(\Sh_kc)^2\le\sum_R\nu_{k+t}(c)^2$ and $(\Sh_kc)(x)^2\le\frac b{\abs S}o_S^2\le\frac{b\abs R}{\abs S}\ave{\nu_{k+t}(c)^2}_R$, where $\abs R/\abs S=b^s$.
+\end{proof}
+
+\begin{lemma}\label{lem:orth}
+Assume \eqref{eq:tame}. For $q\le m\le n-\max\{s,t\}$, a cube $Q$ of level $q$ and arbitrary $c^{(k)}$,
+\[
+\sum_Q\Bigl(\sum_{q\le k<m}\Sh_kc^{(k)}\Bigr)^2\le\sum_{q\le k<m}\sum_Q\nu_{k+t}(c^{(k)})^2 .
+\]
+For $c_T=\sum_Xfu_T$, a cube $T$ of level $j<n$ and $x\in T$ one has
+\[
+\nu_j(c)(x)^2\le\ave{\ave f_{Q_{j+1}(\cdot)}^2}_T-\ave f_T^2,\qquad\abs{\nu_j(c)(x)}\le\sqrt b\ave{\abs f}_T .
+\]
+In particular, shifts with normalised coefficients are contractive.
+\end{lemma}
+\leannote{\lean{sum_truncated_sq_le}, \lean{nc_coef_sq_le}, \lean{nc_coef_le}, \lean{shift_contraction}}
+\begin{proof}
+The sum over $q\le k<m$ is measurable at level $m+s$, and $\Sh_mc^{(m)}$ has integral zero over cubes of this level. Thus the scales are orthogonal on $Q$, and the first claim follows from \eqref{eq:tame}. For the second, $c_T=\sum_Tu_T(\ave f_{Q_{j+1}(\cdot)}-\ave f_T)$, and the Cauchy--Schwarz inequality applies; the last inequality uses $\abs{u_T}\le\sqrt{b/\abs T}$. Summation over $T$ and $j$ gives a telescoping sum, hence $\sum_{j<n}\sum_X\nu_j(c)^2\le\sum_Xf^2$, and contractivity follows.
+\end{proof}
+
+Let now $Q$ be a cube of level $q$ and let $\lambda\ge\abs{\ave f_Q}$. We call a cube $T\subseteq Q$ \emph{good} if $\abs{\ave f_P}\le\lambda$ for all children $P$ of all cubes $T'$ with $T\subseteq T'\subseteq Q$. For $c_T=\sum fu_T$ let $c^\circ_T=c_T$ if $T$ is good and $c^\circ_T=0$ otherwise.
+\leannote{\lean{Good}, \lean{good_loc}, \lean{goodC}, \lean{goodC_of}, \lean{goodC_of_not}}
+
+\begin{lemma}\label{lem:good}
+Assume \eqref{eq:tame} with $\kappa\ge0$.
+\begin{enumerate}[label=(\roman*)]
+\item $\sum_{q\le j<n}\sum_Q\nu_j(c^\circ)^2\le\lambda^2\abs Q$.
+\item There is $\Omega_1\subseteq Q$ with $\abs{\Omega_1}\le\frac14\abs Q$ such that, for $q<m\le n-\max\{s,t\}$ and $x\in Q$ with $Q_{m-1}(x)\not\subseteq\Omega_1$,
+\[
+\Bigl|\sum_{q\le k<m}\Sh_kc^\circ(x)\Bigr|\le\bigl(\sqrt8+\sqrt{8\kappa(s+1)}\bigr)\lambda .
+\]
+\end{enumerate}
+\end{lemma}
+\leannote{\lean{good_energy}, \lean{good_part}}
+\begin{proof}
+(i) Let $\Phi_j(x)=\ave f_{Q_j(x)}^2$ if $j=q$ or $Q_{j-1}(x)$ is good, and $\Phi_j(x)=\lambda^2$ otherwise. Then $0\le\Phi_j\le\lambda^2$ on $Q$, and Lemma~\ref{lem:orth} gives $\sum_Q\nu_j(c^\circ)^2\le\sum_Q(\Phi_{j+1}-\Phi_j)$; on cubes $T$ of level $j$ which are not good the left-hand side vanishes and $\Phi_{j+1}=\lambda^2\ge\Phi_j$. The sum telescopes.
+
+(ii) Let $M=n-\max\{s,t\}$, let $F=\sum_{q\le k<M}\Sh_kc^\circ$, let $g_k(x)=\bigl(\kappa\ave{\nu_{k+t}(c^\circ)^2}_{Q_k(x)}\bigr)^{1/2}$ and $G=\sum_{q\le k<M}g_k^2$. By (i) and Lemma~\ref{lem:orth}, $\sum_QF^2\le\lambda^2\abs Q$ and $\sum_QG\le\kappa\lambda^2\abs Q$. Let $\Omega_1$ be the set of the points of $Q$ which lie in a cube $R\subseteq Q$ with $\ave{F^2}_R>8\lambda^2$ or $\ave G_R>8\kappa\lambda^2$. By Lemma~\ref{lem:weak}, $\abs{\Omega_1}\le\frac14\abs Q$.
+
+Let $y\in Q_{m-1}(x)\setminus\Omega_1$ and $m'=\max\{q,m-1-s\}$. For $k<m'$ the function $\Sh_kc^\circ$ is constant on $Q_{m-1}(x)$, and it is constant on $Q_{m'+s}(y)$, while for $k\ge m'$ its integral over $Q_{m'+s}(y)$ vanishes. Hence
+\[
+\sum_{q\le k<m'}\Sh_kc^\circ(x)=\sum_{q\le k<m'}\Sh_kc^\circ(y)=\ave F_{Q_{m'+s}(y)},
+\]
+which is at most $\sqrt8\lambda$ in modulus. The remaining sum has at most $s+1$ terms, bounded by $g_k(x)=g_k(y)$ because $k\le m-1$, and the Cauchy--Schwarz inequality bounds it by $\sqrt{(s+1)G(y)}\le\sqrt{8\kappa(s+1)}\lambda$.
+\end{proof}
+
+\begin{lemma}\label{lem:density}
+Let $B\subseteq Q$ contain all points of $Q$ which lie in a cube $P\subseteq Q$ with $\abs{\ave f_P}>\lambda$. Let $y\in Q$, let $k\ge q$, and let $T\subseteq Q_k(y)$ be a cube of level $k+j$ which is not good, because a child $P$ of the cube $T'\supseteq T$ of level $i$ has $\abs{\ave f_P}>\lambda$. Then there is a cube $R$ with $y\in R\subseteq Q$ and $\ave{\1_B}_R\ge b^{-(i+1-\min\{k,i\})}$.
+\end{lemma}
+\leannote{\lean{density_of_not_good}}
+\begin{proof}
+Let $R=Q_{\min\{k,i\}}(y)$. Then $P\subseteq R$ and $P\subseteq B$, and $\abs P/\abs R=b^{-(i+1-\min\{k,i\})}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+By Lemma~\ref{lem:tame} it suffices to prove the statement with the constant $C=\sqrt8+\sqrt{8\kappa(s+1)}$ under the assumption \eqref{eq:tame}. We verify the hypothesis of Lemma~\ref{lem:recursion} with $a_k=\Sh_kf$, $M=n-\max\{s,t\}$ and $\Lambda(Q)=C\per_Q^r(\cM_Qf)$. Let $\lambda=\per^r_Q(\cM_Qf)$ and $B=\{x\in Q:\cM_Qf(x)>\lambda\}$. The infimum in the definition of the percentile is attained, so $\abs B\le r\abs Q<\abs Q$, and therefore $\abs{\ave f_Q}\le\lambda$. Let $\Omega=\Omega_1\cup\Omega_2$ with $\Omega_1$ from Lemma~\ref{lem:good} and
+\[
+\Omega_2=\bigcup\bigl\{R\subseteq Q:\ \ave{\1_B}_R\ge b^{-(t+1)}\bigr\},\qquad\abs{\Omega_2}\le b^{t+1}\abs B\le\tfrac14\abs Q .
+\]
+Suppose that $Q_{m-1}(x)$ contains a point $y\notin\Omega$. If $q\le k<m$ and $T\subseteq Q_k(x)=Q_k(y)$ has level $k+t$, then $T$ is good: otherwise Lemma~\ref{lem:density} gives a cube $R\ni y$ of density at least $b^{-(t+1)}$, since $i\le k+t$. Hence $\Sh_kf(x)=\Sh_kc^\circ(x)$ for $q\le k<m$, and Lemma~\ref{lem:good} gives the required bound.
+\end{proof}
+\leannote{\lean{pct}, \lean{locMax}, \lean{locMax_nonneg}, \lean{le_locMax}, \lean{locMax_le}, \lean{pct_nonneg}, \lean{pct_le}, \lean{card_pct_lt_le}, \lean{tame_domination}}
+
+\begin{proof}[Proof of Theorem \ref{thm:linear}]
+We use Lemma~\ref{lem:recursion} with $\Lambda(Q)=8b(t+\sqrt8+\sqrt{8b(s+1)})\,a$, where $a=\ave{\abs f}_Q$. Let $\lambda=8ba$ and let $B$ be the union of the cubes $P\subseteq Q$ with $\ave{\abs f}_P>\lambda$, so that $\abs B\le\abs Q/(8b)$. Let $\Omega_2$ be the union of the cubes $R\subseteq Q$ with $\ave{\1_B}_R\ge1/b$; then $\abs{\Omega_2}\le\frac18\abs Q$. If $y\notin\Omega_2$ and $T\subseteq Q_k(y)$ is not good, then by Lemma~\ref{lem:density} the level $i$ of the largest cube $T'\supseteq T$ which is not good satisfies $k<i\le k+t$. We call this level the exit level of the points of $T$.
+
+Let $d_i$ be the indicator function of the set of points of $Q$ with exit level $i$. It is measurable at level $i$, and $\sum_id_i\le1$. By Lemma~\ref{lem:orth} the coefficients of the cubes of level $k+t$ which are not good satisfy, in $Q_k(y)$,
+\[
+\abs{\nu_{k+t}(c-c^\circ)}\le e_k:=\sum_{i=k+1}^{k+t}d_i\,\sqrt b\,\ave{\abs f}_{Q_{k+t}(\cdot)} .
+\]
+Let $V=\sum_{q\le k<M}\ave{e_k}_{Q_k(\cdot)}$. Then
+\[
+\sum_QV=\sqrt b\sum_{q\le k<M}\ \sum_{i=k+1}^{k+t}\ \sum_Qd_i\abs f\le\sqrt b\,t\sum_Q\abs f=\sqrt b\,t\,a\abs Q ,
+\]
+because for each value of $i-k$ the sum over $k$ is at most $\sum_Q\abs f$. Let $\Omega_3$ be the set where $V>8\sqrt b\,t\,a$, which has at most $\frac18\abs Q$ points, and $\Omega=\Omega_1\cup\Omega_2\cup\Omega_3$. If $y\in Q_{m-1}(x)\setminus\Omega$, then the last estimate of Lemma~\ref{lem:tame} gives
+\[
+\sum_{q\le k<m}\abs{\Sh_k(c-c^\circ)(x)}\le\sqrt b\,V(y)\le8b\,t\,a ,
+\]
+and Lemma~\ref{lem:good} bounds the good part by $(\sqrt8+\sqrt{8b(s+1)})8ba$. The second estimate of the theorem follows from $\sqrt8+\sqrt{8b(s+1)}+t\le6b(s+t+1)$.
+\end{proof}
+\leannote{\lean{First}, \lean{first_loc}, \lean{exists_first}, \lean{sum_first_le_one}}
+
+\section{Necessity of the parameters}\label{sec:necessity}
+
+For $b\ge2$ let $\rho(0)=1$, $\rho(1)=-1$ and $\rho(d)=0$ for $d\ge2$. The functions $h_Q(x)=\sqrt{b/(2\abs Q)}\,\rho(x_{k+1})\1_Q(x)$, where $k$ is the level of $Q$, form a Haar system, the standard one. For $b=2$ let $\rho_j(x)=\rho(x_{j})$, $1\le j\le n$; these are independent random signs on $X$ with the uniform measure. For every complexity there are shifts with normalised coefficients, for instance with equality in \eqref{eq:normalised}.
+\leannote{\lean{rho}, \lean{dig}, \lean{dig_eq}, \lean{loc_rho}, \lean{sum_dig}, \lean{sum_rho}, \lean{sum_rho_sq}, \lean{sum_rho_cyl}, \lean{sum_loc_mul_rho}, \lean{rho_sq}, \lean{stdHaar}, \lean{stdHaar_apply}, \lean{maxShift}. In Lean the letters are numbered from $0$}
+
+\begin{proof}[Proof of Theorem \ref{thm:necessary}(i)]
+Let $n=s+1$, let $S_0$ be a cube of level $s$, and let $\alpha^X_{XS_0}=1$ be the only non-zero coefficient. Thus $\Sh f=(\sum fh_X)h_{S_0}$, which is contractive. Take $f=\rho_1=\sqrt{\abs X}h_X$. Let $x\in S_0$. Then
+\[
+\abs{\Sh f(x)}=\sqrt{\abs X/\abs{S_0}}=2^{s/2}.
+\]
+On the other hand $\abs f=1$, hence $\per^r_Q(\cM_Qf)\le1$ for all $Q$, and $x$ belongs to only $s+2$ cubes.
+\end{proof}
+\leannote{\lean{zeroPt}, \lean{oneShift}, \lean{oneShift_apply}}
+
+\begin{proof}[Proof of Theorem \ref{thm:necessary}(ii)]
+Let $b=2$, $n=2s$, $\delta=\frac1{2\sqrt s}$, and let the coefficients satisfy equality in \eqref{eq:normalised}, with the standard Haar systems. Put $W_j=\delta\sum_{i\le j}\rho_i$ and
+\[
+f=W_s\,(1-\rho_{s+1}).
+\]
+For $k<s$ and a cube $R$ of level $k$ we find $\sum_Xfh_R=\delta\sqrt{\abs R}$, and therefore $\Sh f=\delta\sum_{k<s}\rho_{k+s+1}$. Let $\tilde X$ be the set where $\abs{W_j}\le1$ for all $j\le s$. Since $\ave{W_s^2}_{Q_j(y)}=W_j(y)^2+\delta^2(s-j)$ for $j\le s$ and $\ave{W_s^2}_X=\frac14$, Lemma~\ref{lem:weak} shows $\abs{\tilde X}\ge\frac34\abs X$.
+
+Let $y\in\tilde X$ and let $x$ have the same first $s$ letters as $y$ and all other letters equal to $0$. Then $\Sh f(x)=\delta s=\frac12\sqrt s$. Consider a cube $Q\ni x$ of level $j$. If $j>s$, then $f=0$ on $Q$, and the percentile vanishes. If $j\le s$, then
+\[
+\ave{f^2}_Q=2\bigl(W_j(y)^2+\delta^2(s-j)\bigr)\le4,
+\]
+and Lemma~\ref{lem:weak} for $f^2$ gives $\per_Q^r(\cM_Qf)\le2/\sqrt r$. In this case $y\in Q$ too. We conclude that
+\[
+\tfrac12\sqrt s\le\frac{2C}{\sqrt r}\sum_{Q\in\cS}\1_Q(y)\qquad\text{for all }y\in\tilde X .
+\]
+Summation over $\tilde X$ and Lemma~\ref{lem:carleson} give $\frac34\cdot\frac12\sqrt s\le\frac{2C}{\eta\sqrt r}$.
+\end{proof}
+\leannote{\lean{walk}, \lean{loc_walk}, \lean{sum_walk_sq}, \lean{testF}, \lean{sum_testF_sq}, \lean{sum_testF_mul_rho}, \lean{shift_testF}}
+
+\begin{proof}[Proof of Theorem \ref{thm:necessary}(iii)]
+Let $n=\max\{s,t\}+1$, so that only $R=X$ occurs, and take standard Haar systems and equality in \eqref{eq:normalised}. Let $T_0$ be the cube of level $t$ whose points begin with $t$ zeros, $f=h_{T_0}$, and let $x$ be the point with first letter $1$ and all others $0$. Then $\Sh f(x)=\frac{\sqrt{\abs{T_0}\abs S}}{\abs X}h_S(x)\ne0$, where $S$ is the cube of level $s$ containing $x$. Suppose $r\ge b^{-t}$. If $t=0$, then $r\ge1$ and all percentiles are $-\infty$ by definition; with either this convention or the convention that they are $0$, the domination fails at $x$. If $t\ge1$, then $x\notin T_0$. The averages of $f$ over cubes which are not proper subcubes of $T_0$ vanish. Hence $\cM_Qf=0$ for every cube $Q\ni x$ with $Q\ne X$, and $\cM_Xf$ vanishes outside $T_0$, so that $\abs{\{\cM_Xf>0\}}\le b^{-t}\abs X\le r\abs X$. Therefore all percentiles at $x$ vanish, in contradiction to $\Sh f(x)\ne0$.
+\end{proof}
+
+\section{Optimality of the power}
+
+\begin{proposition}\label{prop:sharp}
+For every $1<p<\infty$ and $n\ge0$ there are a weight $w$, a $\frac12$-sparse family $\cS$ and a function $f\ne0$ on the binary tree of depth $n$ with
+\[
+[w]_{A_p}^{\max\{1,1/(p-1)\}}\le1+\frac n2,\qquad
+\norm{\cA_\cS f}_{L^p(w)}\ge\frac12\Bigl(1+\frac n2\Bigr)\norm f_{L^p(w)} .
+\]
+\end{proposition}
+\leannote{\lean{sharp_example}}
+\begin{proof}
+Let $I_k$ be the cube of level $k$ containing the point $0$, let $\ell(x)$ be the largest $k$ with $x\in I_k$, and put $v=2^\ell$. This is a discrete version of the weight $1/x$ on $(0,1)$. We have
+\begin{equation}\label{eq:v}
+\ave v_{I_k}=2^k\Bigl(1+\frac{n-k}2\Bigr).
+\end{equation}
+Every cube other than the $I_k$ lies in a set where $v$ is constant, and $v\ge2^k$ on $I_k$. Hence $[v]_{A_q}\le1+\frac n2$ for all $1<q<\infty$. The family $\cS=\{I_0,\dots,I_n\}$ is $\frac12$-sparse, with $E_{I_k}=I_k\setminus I_{k+1}$ for $k<n$ and $E_{I_n}=I_n$.
+
+If $p\ge2$, let $w=v$ and $f=1$. Then $\cA_\cS f=\ell+1$. From \eqref{eq:v} we get $\sum_X(\ell+1)v=\sum_{k\le n}\sum_{I_k}v=2^n\frac{(n+1)(n+4)}4$, which is at least $\frac12(1+\frac n2)\sum_Xv$. Since the weighted mean is at most the weighted $L^p$ mean, the claim follows.
+
+If $p<2$, let $w=v^{1-p}$ and $f=v$. By Lemma~\ref{lem:weights}(iii) applied to $p'$, $[w]_{A_p}\le[v]_{A_{p'}}^{p-1}\le(1+\frac n2)^{p-1}$. By \eqref{eq:v}, $\cA_\cS f(x)\ge\ave v_{I_{\ell(x)}}=v(x)\psi(x)$ with $\psi=1+\frac{n-\ell}2$. As $v^pw=v$, we have $\norm f_{L^p(w)}=(\sum v)^{1/p}$ and $\norm{\cA_\cS f}_{L^p(w)}\ge(\sum\psi^pv)^{1/p}$, and it remains to note that $\sum\psi v\ge\frac12(1+\frac n2)\sum v$ by the formulas above.
+\end{proof}
+\leannote{\lean{origin}, \lean{lead}, \lean{lead_le}, \lean{mem_origin_iff}, \lean{pw}, \lean{pw_pos}, \lean{sum_pw}, \lean{mean_pw}, \lean{apc_pw_le}, \lean{chain}, \lean{chain_sparse}, \lean{chain_op}, \lean{chain_one}, \lean{chain_pw}, \lean{sum_univ_pw}, \lean{sum_lead_pw}, \lean{wnorm_ge_of_mean}}
+
+\begin{proof}[Proof of Theorem \ref{thm:weighted}(iv)]
+Let $M=\max\{1,1/(p-1)\}$, suppose $\gamma<M$ and put $\delta=\max\{\gamma,0\}/M<1$. For the example of Proposition~\ref{prop:sharp}, $\frac12(1+\frac n2)\le C[w]_{A_p}^\gamma\le C(1+\frac n2)^\delta$, which is false for large $n$.
+\end{proof}
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}[Passage to $\R^d$]\label{rem:Rd}
+Let $b=2^d$, and consider first shifts with one Haar function $h_Q$ for each dyadic cube $Q$. For a set of cubes $R$, the part of $\Sh$ formed by these $R$ has norm at most $\norm\Sh$: the operators belonging to different cubes $R$ act between mutually orthogonal subspaces, so that $\norm\Sh$ is the supremum of their norms. In particular the finite models used below are contractive if $\Sh$ is.
+
+Let $f\in L^2(\R^d)$ have integral zero and support in a dyadic cube $\tilde Q$, and let $Q_0$ be the $t$-th ancestor of $\tilde Q$. Then only cubes $R\subseteq Q_0$ contribute to $\Sh f$, since $\ave{f,h_T}=0$ unless $T\subseteq\tilde Q$. For given $n$ replace $f$ by its conditional expectation $f_n$ with respect to the cubes of generation $n$ in $Q_0$. The scales $k<n-\max\{s,t\}$ of $\Sh f$ and $\Sh f_n$ coincide, and $\cM_Qf_n\le\cM_Qf$ on $Q$. Theorem~\ref{thm:main} thus gives, for each $n$, a $\frac12$-sparse family $\cS_n$ which controls the truncations with $m\le n-\max\{s,t\}$.
+
+For the truncation $m$ only the cubes of $\cS_n$ of generation less than $m$ are needed. This is seen by induction in the proof of Lemma~\ref{lem:recursion}: for $q<m$ the cube $Q$ has level less than $m$, the family $\cS_i$ is used only if $p\le m-1$, and then, by induction, only its cubes of level less than $m$ are used. By a diagonal argument we may assume that $\1_{\cS_n}(Q)$ converges for every $Q$. The limit family satisfies $\sum_{P\subseteq Q}\abs P\le2\abs Q$, and it dominates all truncations, since only finitely many cubes in $Q_0$ contain a given point and have generation less than a given $m$. A family with this Carleson property is $\frac12$-sparse, see \cite[Lemma~6.3]{LN19}. Two-sided truncations are differences of one-sided ones and cost a factor $2$.
+
+For $d\ge2$ a Haar basis of $L^2(\R^d)$ contains $2^d-1$ functions $h^\varepsilon_Q$ for each cube, and in general $\Sh$ is the sum of $(2^d-1)^2$ shifts $\Pi_\delta\Sh\,\Pi_\varepsilon$ of the kind just considered, where $\Pi_\varepsilon$ is the orthogonal projection onto the closed span of the functions $h^\varepsilon_Q$. They are contractive, or have normalised coefficients, if $\Sh$ has this property. The union of the families obtained for them satisfies the Carleson condition with the constant $2(2^d-1)^2$, so that it is $\frac1{2(2^d-1)^2}$-sparse, and the constant $C$ is multiplied by at most $(2^d-1)^2$. In this way the theorem applies to the operators in \eqref{eq:CLR} for the class of $f$ just described.
+\end{remark}
+
+\begin{remark}[The two normalisations]
+If only $\abs{\alpha^R_{TS}}\le1$ is assumed, the norm of a shift may be as large as $b^{(s+t)/2}$, as one sees for a single cube $R$ and all coefficients equal to one. This is why a comparison of dependences on the complexity requires a normalisation. The example in the proof of Theorem~\ref{thm:necessary}(i) also satisfies $\abs{\alpha^R_{TS}}\le1$. On the $b$-adic tree of depth $s+1$ the same computation, with the standard Haar system, gives the lower bound $b^{s/2}/(s+2)$ for arbitrary families of cubes.
+\end{remark}
+
+\begin{remark}[The lower bound on deeper trees and on $\R^d$]\label{rem:deep}
+The number $s+2$ in Theorem~\ref{thm:necessary}(i) counts all cubes containing a given point. On deeper trees the sparseness has to be used, because the example there says little about arbitrary families: for $f=\rho_1$ all percentiles with $0\le r<1$ are equal to $1$, and the family of all cubes gives the sum $n+1$. Let $\cS$ be $\eta$-sparse and $0<r<1$. Let $b=2^d$, let $S_0$ be a cube $s$ generations below $R$, and choose Haar functions with $\abs{h_R}=\abs R^{-1/2}$ on $R$ and $\abs{h_{S_0}}=\abs{S_0}^{-1/2}$ on $S_0$. The operator $\Sh f=\ave{f,h_R}h_{S_0}$ has norm one, and for $f=\abs R^{1/2}h_R$ we have $\abs f=\1_R$ and $\abs{\Sh f}=b^{s/2}\1_{S_0}$. Suppose that $\abs{\Sh f}\le C\sum_{Q\in\cS}\per^r_Q(\cM_Qf)\1_Q$. All percentiles are at most $1$. We take averages over $S_0$. The cubes $Q\in\cS$ with $Q\subseteq S_0$ contribute at most $1/\eta$ by Lemma~\ref{lem:carleson}, and there are $s$ cubes $Q$ with $S_0\subsetneq Q\subseteq R$. If $Q\supsetneq R$, then $\cM_Qf$ vanishes outside $R$, because $f$ has integral zero, and the percentile vanishes if $\abs R\le r\abs Q$. The remaining cubes $Q$ of this kind are the $j$-th ancestors of $R$ with $1\le j<\log_b\frac1r$, and their number is less than $\log_b\frac1r=\frac1d\log_2\frac1r$. Therefore
+\begin{equation}\label{eq:deep}
+C\ge\frac{2^{ds/2}}{s+\frac1\eta+\frac1d\log_2\frac1r}.
+\end{equation}
+If $R$ is the root of a finite tree, the logarithmic term is absent; in particular $C\ge2^{s/2}/(s+\frac1\eta)$ on every binary tree of depth $n\ge s+1$. If $b>2$ and the standard Haar functions of Section~\ref{sec:necessity} are used, then $h_{S_0}$ is different from zero on two children of $S_0$ only. In this case $f$ is taken as $\pm1$ on two children of $R$ and zero elsewhere, one averages over one of the two children of $S_0$, and the term $s$ in the denominator is replaced by $s+1$.
+\end{remark}
+
+\begin{remark}[Duality]
+The formal adjoint of a shift of complexity $(t,s)$ has complexity $(s,t)$, and $L^2(w)$ is dual to $L^2(w^{-1})$ with $[w^{-1}]_{A_2}=[w]_{A_2}$. Applying Theorem~\ref{thm:linear} to the shift or to its adjoint, one can replace $t+\sqrt{s+1}$ by $\min\{t+\sqrt{s+1},\,s+\sqrt{t+1}\}$, up to a factor depending on $b$, in the bound on $L^2(w)$. This improves on a linear dependence only if one of the numbers $s$ and $t$ is small compared with the other. We do not know the optimal dependence of this bound on the complexity (compare \cite[Proposition~5.1]{Hy12} and \cite[Theorem~5.2]{HPTV14} for the weak type $(1,1)$ bound).
+\end{remark}
+
+\begin{remark}[Numerical checks]
+The repository contains a script which tests the inequalities of the paper, the volume estimates for the exceptional sets, and the examples, on random and structured data in floating-point arithmetic. It is not part of any proof.
+\end{remark}
+
+\begin{thebibliography}{99}
+\bibitem{BB18} C. Benea and F. Bernicot, \emph{Conservation de certaines propri\'et\'es \`a travers un contr\^ole \'epars d'un op\'erateur et applications au projecteur de Leray--Hopf}, Ann. Inst. Fourier (Grenoble) \textbf{68} (2018), no.~6, 2329--2379.
+\bibitem{Bu93} S. M. Buckley, \emph{Estimates for operator norms on weighted spaces and reverse Jensen inequalities}, Trans. Amer. Math. Soc. \textbf{340} (1993), no.~1, 253--272.
+\bibitem{CLR26} J. M. Conde Alonso, E. Lorist and G. Rey, \emph{Cancellative sparse domination}, preprint (2026), arXiv:2603.08446v2.
+\bibitem{CPW24} J. M. Conde Alonso, J. Pipher and N. A. Wagner, \emph{Balanced measures, sparse domination and complexity-dependent weight classes}, Math. Ann. \textbf{391} (2025), no.~2, 2209--2253, arXiv:2309.13943.
+\bibitem{CR16} J. M. Conde-Alonso and G. Rey, \emph{A pointwise estimate for positive dyadic shifts and some applications}, Math. Ann. \textbf{365} (2016), no.~3--4, 1111--1135, arXiv:1409.4351.
+\bibitem{CMP11} D. V. Cruz-Uribe, J. M. Martell and C. P\'erez, \emph{Weights, extrapolation and the theory of Rubio de Francia}, Operator Theory: Advances and Applications 215, Birkh\"auser/Springer, Basel, 2011.
+\bibitem{CMP12} D. Cruz-Uribe, J. M. Martell and C. P\'erez, \emph{Sharp weighted estimates for classical operators}, Adv. Math. \textbf{229} (2012), no.~1, 408--441.
+\bibitem{CDO18} A. Culiuc, F. Di Plinio and Y. Ou, \emph{Uniform sparse domination of singular integrals via dyadic shifts}, Math. Res. Lett. \textbf{25} (2018), no.~1, 21--42, arXiv:1610.01958.
+\bibitem{DP26} F. Di Plinio, \emph{Sparse domination modulo polynomials}, preprint (2026), arXiv:2610.09771v2.
+\bibitem{DGPP05} O. Dragi\v cevi\'c, L. Grafakos, M. C. Pereyra and S. Petermichl, \emph{Extrapolation and sharp norm estimates for classical operators on weighted Lebesgue spaces}, Publ. Mat. \textbf{49} (2005), no.~1, 73--91.
+\bibitem{Du11} J. Duoandikoetxea, \emph{Extrapolation of weights revisited: new proofs and sharp bounds}, J. Funct. Anal. \textbf{260} (2011), no.~6, 1886--1901.
+\bibitem{FP} The Formal Papers Authors, \emph{Formal Papers: a shared Lean 4 library and formalized paper corpus}, 2026, \url{https://github.com/google-deepmind/formal-papers}, tag \texttt{v4.36.0}.
+\bibitem{GL26} F. Gon\c calves and E. Lorist, \emph{Sharp mixed $A_p$--$A_\infty$ estimates for sparse operators on filtered and nonhomogeneous measure spaces}, preprint (2026), arXiv:2609.20531v1.
+\bibitem{Hy12} T. P. Hyt\"onen, \emph{The sharp weighted bound for general Calder\'on--Zygmund operators}, Ann. of Math. (2) \textbf{175} (2012), no.~3, 1473--1506.
+\bibitem{HPTV14} T. Hyt\"onen, C. P\'erez, S. Treil and A. Volberg, \emph{Sharp weighted estimates for dyadic shifts and the $A_2$ conjecture}, J. Reine Angew. Math. \textbf{687} (2014), 43--86, arXiv:1010.0755.
+\bibitem{La17} M. T. Lacey, \emph{An elementary proof of the $A_2$ bound}, Israel J. Math. \textbf{217} (2017), no.~1, 181--195.
+\bibitem{LPR10} M. T. Lacey, S. Petermichl and M. C. Reguera, \emph{Sharp $A_2$ inequality for Haar shift operators}, Math. Ann. \textbf{348} (2010), no.~1, 127--141.
+\bibitem{Le08} A. K. Lerner, \emph{An elementary approach to several results on the Hardy--Littlewood maximal operator}, Proc. Amer. Math. Soc. \textbf{136} (2008), no.~8, 2829--2833.
+\bibitem{Le13} A. K. Lerner, \emph{A simple proof of the $A_2$ conjecture}, Int. Math. Res. Not. IMRN \textbf{2013}, no.~14, 3159--3170, arXiv:1202.2824.
+\bibitem{Le26} A. K. Lerner, \emph{Sparse domination of Calder\'on--Zygmund operators by mean oscillations}, preprint (2026), arXiv:2605.25919v3.
+\bibitem{LN19} A. K. Lerner and F. Nazarov, \emph{Intuitive dyadic calculus: the basics}, Expo. Math. \textbf{37} (2019), no.~3, 225--265.
+\bibitem{Li26} J. Li, \emph{Local endpoint characterizations via oscillatory sparse domination}, preprint (2026), arXiv:2611.33783v2.
+\bibitem{Pe07} S. Petermichl, \emph{The sharp bound for the Hilbert transform on weighted Lebesgue spaces in terms of the classical $A_p$ characteristic}, Amer. J. Math. \textbf{129} (2007), no.~5, 1355--1375.
+\bibitem{RdF82} J. L. Rubio de Francia, \emph{Factorization and extrapolation of weights}, Bull. Amer. Math. Soc. (N.S.) \textbf{7} (1982), no.~2, 393--395.
+\bibitem{Tr11} S. Treil, \emph{Sharp $A_2$ estimates of Haar shifts via Bellman function}, in: Recent trends in analysis, Theta Ser. Adv. Math. \textbf{16}, Theta, Bucharest, 2013, 187--208, arXiv:1105.2252.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,221 @@
+import SparseA2Haar
+
+-- Tree (49 declarations)
+#print axioms SparseA2Haar.Pt
+#print axioms SparseA2Haar.cyl
+#print axioms SparseA2Haar.mem_cyl
+#print axioms SparseA2Haar.self_mem_cyl
+#print axioms SparseA2Haar.mem_cyl_comm
+#print axioms SparseA2Haar.cyl_sub
+#print axioms SparseA2Haar.cyl_eq
+#print axioms SparseA2Haar.cyl_anti
+#print axioms SparseA2Haar.cyl_zero
+#print axioms SparseA2Haar.cyl_last
+#print axioms SparseA2Haar.card_cyl
+#print axioms SparseA2Haar.card_cyl_pos
+#print axioms SparseA2Haar.cubes
+#print axioms SparseA2Haar.allCubes
+#print axioms SparseA2Haar.mem_cubes
+#print axioms SparseA2Haar.cyl_mem_cubes
+#print axioms SparseA2Haar.mem_allCubes
+#print axioms SparseA2Haar.cyl_mem_allCubes
+#print axioms SparseA2Haar.cube_eq_of_mem
+#print axioms SparseA2Haar.Loc
+#print axioms SparseA2Haar.Loc.mono
+#print axioms SparseA2Haar.wmean
+#print axioms SparseA2Haar.mean
+#print axioms SparseA2Haar.mean_eq
+#print axioms SparseA2Haar.mean_mul_card
+#print axioms SparseA2Haar.mass_pos
+#print axioms SparseA2Haar.loc_wmean
+#print axioms SparseA2Haar.wmean_mono
+#print axioms SparseA2Haar.wmean_congr
+#print axioms SparseA2Haar.wmean_nonneg
+#print axioms SparseA2Haar.wmean_const_mul
+#print axioms SparseA2Haar.wmean_add
+#print axioms SparseA2Haar.wmean_sum
+#print axioms SparseA2Haar.wmean_const
+#print axioms SparseA2Haar.wmean_loc
+#print axioms SparseA2Haar.wmean_loc_mul
+#print axioms SparseA2Haar.wmean_last
+#print axioms SparseA2Haar.abs_wmean_le
+#print axioms SparseA2Haar.sum_loc_wmean
+#print axioms SparseA2Haar.sum_wmean
+#print axioms SparseA2Haar.wmean_wmean
+#print axioms SparseA2Haar.wmean_sq_le
+#print axioms SparseA2Haar.one_pos'
+#print axioms SparseA2Haar.sum_mean
+#print axioms SparseA2Haar.sum_loc_mean
+#print axioms SparseA2Haar.sum_cubes_sub
+#print axioms SparseA2Haar.weak_type
+#print axioms SparseA2Haar.weak_type_le
+#print axioms SparseA2Haar.weak_type_stop
+
+-- Sparse (4 declarations)
+#print axioms SparseA2Haar.Sparse
+#print axioms SparseA2Haar.sparseOp
+#print axioms SparseA2Haar.Sparse.carleson
+#print axioms SparseA2Haar.stopping_recursion
+
+-- Haar (28 declarations)
+#print axioms SparseA2Haar.HaarSystem
+#print axioms SparseA2Haar.ShiftData
+#print axioms SparseA2Haar.Shift
+#print axioms SparseA2Haar.ip
+#print axioms SparseA2Haar.sliceC
+#print axioms SparseA2Haar.slice
+#print axioms SparseA2Haar.scales
+#print axioms SparseA2Haar.shift
+#print axioms SparseA2Haar.outC
+#print axioms SparseA2Haar.lt_of_lt_scales
+#print axioms SparseA2Haar.sliceC_eq
+#print axioms SparseA2Haar.loc_outC
+#print axioms SparseA2Haar.loc_sliceC
+#print axioms SparseA2Haar.mean_sliceC
+#print axioms SparseA2Haar.nc
+#print axioms SparseA2Haar.loc_nc
+#print axioms SparseA2Haar.abs_outC_le
+#print axioms SparseA2Haar.HaarSystem.abs_le
+#print axioms SparseA2Haar.abs_sliceC_le
+#print axioms SparseA2Haar.sum_sliceC_sq_le
+#print axioms SparseA2Haar.Tame
+#print axioms SparseA2Haar.Shift.tame
+#print axioms SparseA2Haar.slice_contraction
+#print axioms SparseA2Haar.tame_of_contraction
+#print axioms SparseA2Haar.sum_truncated_sq_le
+#print axioms SparseA2Haar.nc_coef_sq_le
+#print axioms SparseA2Haar.nc_coef_le
+#print axioms SparseA2Haar.shift_contraction
+
+-- Domination (26 declarations)
+#print axioms SparseA2Haar.Good
+#print axioms SparseA2Haar.good_loc
+#print axioms SparseA2Haar.goodC
+#print axioms SparseA2Haar.goodC_of
+#print axioms SparseA2Haar.goodC_of_not
+#print axioms SparseA2Haar.good_energy
+#print axioms SparseA2Haar.good_part
+#print axioms SparseA2Haar.density_of_not_good
+#print axioms SparseA2Haar.pct
+#print axioms SparseA2Haar.locMax
+#print axioms SparseA2Haar.locMax_nonneg
+#print axioms SparseA2Haar.le_locMax
+#print axioms SparseA2Haar.locMax_le
+#print axioms SparseA2Haar.pct_nonneg
+#print axioms SparseA2Haar.pct_le
+#print axioms SparseA2Haar.card_pct_lt_le
+#print axioms SparseA2Haar.tame_domination
+#print axioms SparseA2Haar.cancellative_domination
+#print axioms SparseA2Haar.contractive_domination
+#print axioms SparseA2Haar.First
+#print axioms SparseA2Haar.first_loc
+#print axioms SparseA2Haar.exists_first
+#print axioms SparseA2Haar.sum_first_le_one
+#print axioms SparseA2Haar.sliceC_add
+#print axioms SparseA2Haar.size_domination
+#print axioms SparseA2Haar.linear_domination
+
+-- Maximal (22 declarations)
+#print axioms SparseA2Haar.wnorm
+#print axioms SparseA2Haar.dmax
+#print axioms SparseA2Haar.apc
+#print axioms SparseA2Haar.le_apc
+#print axioms SparseA2Haar.apc_le
+#print axioms SparseA2Haar.one_le_apc
+#print axioms SparseA2Haar.le_dmax
+#print axioms SparseA2Haar.dmax_le
+#print axioms SparseA2Haar.le_dmax_of_mem
+#print axioms SparseA2Haar.abs_le_dmax
+#print axioms SparseA2Haar.dmax_nonneg
+#print axioms SparseA2Haar.rmax
+#print axioms SparseA2Haar.rmax_loc
+#print axioms SparseA2Haar.dmax_le_rmax
+#print axioms SparseA2Haar.holder_w
+#print axioms SparseA2Haar.absorb
+#print axioms SparseA2Haar.dmax_Lp
+#print axioms SparseA2Haar.maxConst
+#print axioms SparseA2Haar.maxConst_pos
+#print axioms SparseA2Haar.mean_eq_mul_wmean
+#print axioms SparseA2Haar.mean_pos
+#print axioms SparseA2Haar.dmax_weighted
+
+-- LinearA2 (3 declarations)
+#print axioms SparseA2Haar.sparseOp_nonneg
+#print axioms SparseA2Haar.sum_sparseOp_mul
+#print axioms SparseA2Haar.sparse_A2
+
+-- Extrapolation (20 declarations)
+#print axioms SparseA2Haar.wnorm_nonneg
+#print axioms SparseA2Haar.wnorm_rpow
+#print axioms SparseA2Haar.wnorm_le_of
+#print axioms SparseA2Haar.wnorm_mono
+#print axioms SparseA2Haar.wnorm_const_mul
+#print axioms SparseA2Haar.wnorm_add_le
+#print axioms SparseA2Haar.A1
+#print axioms SparseA2Haar.maxIter
+#print axioms SparseA2Haar.rubio
+#print axioms SparseA2Haar.rubio_spec
+#print axioms SparseA2Haar.mean_geom_le
+#print axioms SparseA2Haar.apc_two_le
+#print axioms SparseA2Haar.apc_mul_rpow
+#print axioms SparseA2Haar.apc_geom
+#print axioms SparseA2Haar.extraConst
+#print axioms SparseA2Haar.wnorm_dmax_le
+#print axioms SparseA2Haar.extrapolation_low
+#print axioms SparseA2Haar.apc_dual
+#print axioms SparseA2Haar.extrapolation_high
+#print axioms SparseA2Haar.extrapolation
+
+-- Weighted (3 declarations)
+#print axioms SparseA2Haar.sparse_Lp
+#print axioms SparseA2Haar.shift_A2
+#print axioms SparseA2Haar.shift_Lp
+
+-- Sharpness (19 declarations)
+#print axioms SparseA2Haar.origin
+#print axioms SparseA2Haar.lead
+#print axioms SparseA2Haar.lead_le
+#print axioms SparseA2Haar.mem_origin_iff
+#print axioms SparseA2Haar.pw
+#print axioms SparseA2Haar.pw_pos
+#print axioms SparseA2Haar.sum_pw
+#print axioms SparseA2Haar.mean_pw
+#print axioms SparseA2Haar.apc_pw_le
+#print axioms SparseA2Haar.chain
+#print axioms SparseA2Haar.chain_sparse
+#print axioms SparseA2Haar.chain_op
+#print axioms SparseA2Haar.chain_one
+#print axioms SparseA2Haar.chain_pw
+#print axioms SparseA2Haar.sum_univ_pw
+#print axioms SparseA2Haar.sum_lead_pw
+#print axioms SparseA2Haar.wnorm_ge_of_mean
+#print axioms SparseA2Haar.sharp_example
+#print axioms SparseA2Haar.exponent_optimal
+
+-- LowerBounds (26 declarations)
+#print axioms SparseA2Haar.rho
+#print axioms SparseA2Haar.dig
+#print axioms SparseA2Haar.dig_eq
+#print axioms SparseA2Haar.loc_rho
+#print axioms SparseA2Haar.sum_dig
+#print axioms SparseA2Haar.sum_rho
+#print axioms SparseA2Haar.sum_rho_sq
+#print axioms SparseA2Haar.sum_rho_cyl
+#print axioms SparseA2Haar.sum_loc_mul_rho
+#print axioms SparseA2Haar.stdHaar
+#print axioms SparseA2Haar.stdHaar_apply
+#print axioms SparseA2Haar.maxShift
+#print axioms SparseA2Haar.percentile_necessary
+#print axioms SparseA2Haar.walk
+#print axioms SparseA2Haar.loc_walk
+#print axioms SparseA2Haar.rho_sq
+#print axioms SparseA2Haar.sum_walk_sq
+#print axioms SparseA2Haar.testF
+#print axioms SparseA2Haar.sum_testF_sq
+#print axioms SparseA2Haar.sum_testF_mul_rho
+#print axioms SparseA2Haar.shift_testF
+#print axioms SparseA2Haar.sqrt_necessary
+#print axioms SparseA2Haar.zeroPt
+#print axioms SparseA2Haar.oneShift
+#print axioms SparseA2Haar.oneShift_apply
+#print axioms SparseA2Haar.normalisation_necessary

@@ -1,0 +1,15 @@
+{
+  "title": "On the dependence of cancellative sparse domination of Haar shifts on the complexity, with linear weighted bounds and quantitative extrapolation",
+  "description": "<p>Paper and Lean 4 formalisation. On finite b-adic trees it is proved that the truncations of a Haar shift of complexity (t,s) are dominated pointwise by a sparse sum of percentiles of cancellative maximal functions, with a constant of order b^(s/2) (s+1)^(1/2) if the shift is normalised by its norm on L^2, and of order (s+1)^(1/2) if its coefficients are normalised. Examples on trees of depth s+1, 2s and max(s,t)+1 show that the growth 2^(s/2)/(s+2) in the first case, the power s^(1/2) in the second case for fixed parameters, and the order b^(-t) of the percentiles are necessary. The question was asked by Conde Alonso, Lorist and Rey (arXiv:2603.08446). Also included are proofs of known results: non-cancellative domination with linear dependence on the complexity, the linear A_2 bound for sparse operators, and quantitative extrapolation with the optimal power. All theorems, propositions and lemmas of the paper are formalised in Lean 4 with Mathlib for finite trees; the passage to Euclidean space is discussed in the paper only.</p>",
+  "upload_type": "software",
+  "creators": [{"name": "Serikov, Dmitry"}],
+  "license": "Apache-2.0",
+  "keywords": ["sparse domination", "Haar shifts", "complexity", "percentiles", "A_2 theorem", "extrapolation", "Lean 4", "Mathlib"],
+  "related_identifiers": [
+    {"identifier": "arXiv:2603.08446", "relation": "references", "resource_type": "publication-preprint"},
+    {"identifier": "arXiv:2609.20531", "relation": "references", "resource_type": "publication-preprint"},
+    {"identifier": "arXiv:2605.25919", "relation": "references", "resource_type": "publication-preprint"},
+    {"identifier": "arXiv:2610.09771", "relation": "references", "resource_type": "publication-preprint"},
+    {"identifier": "arXiv:2611.33783", "relation": "references", "resource_type": "publication-preprint"}
+  ]
+}
